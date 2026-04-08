@@ -28,6 +28,9 @@ yarn-error.log
 !.vscode/extensions.json
 .history/*
 
+# Environment secrets
+.env
+
 # Miscellaneous
 /.angular/cache
 .sass-cache/
@@ -38,6 +41,7 @@ testem.log
 /typings
 __screenshots__/
 /.aws-sam
+.env
 
 # System files
 .DS_Store

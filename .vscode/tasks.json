@@ -37,6 +37,13 @@
           }
         }
       }
+    },
+    {
+      "label": "sam: build and deploy",
+      "type": "shell",
+      "command": "sam build && bash scripts/deploy.sh",
+      "problemMatcher": [],
+      "group": "build"
     }
   ]
 }

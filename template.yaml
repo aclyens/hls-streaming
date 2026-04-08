@@ -11,8 +11,23 @@ Parameters:
 
   GitHubUrl:
     Type: String
-    Default:
+    Default: ""
     Description: URL of the Git repository containing the Angular app.
+
+  BasicAuthUser:
+    Type: String
+    Default: admin
+    Description: Username for basic auth on non-prod branches.
+
+  GitHubToken:
+    Type: String
+    NoEcho: true
+    Description: GitHub personal access token for Amplify to access the repository.
+
+  BasicAuthPassword:
+    Type: String
+    NoEcho: true
+    Description: Password for basic auth on non-prod branches.
 
 Resources:
   App:
@@ -33,11 +48,63 @@ Resources:
                 - npm install
             build:
               commands:
-                - npm run build -- --prod
+                - npm run build -- --configuration production
           artifacts:
-            baseDirectory: dist/hls-streaming
+            baseDirectory: dist/hls-streaming/browser
             files:
               - '**/*'
           cache:
             paths:
               - node_modules/**/*
+
+  ProdBranch:
+    Type: AWS::Amplify::Branch
+    Properties:
+      AppId: !Ref App
+      BranchName: master
+      Tags:
+        - Key: App
+          Value: !Ref ProjectName
+
+  StagingBranch:
+    Type: AWS::Amplify::Branch
+    Properties:
+      AppId: !Ref App
+      BranchName: staging
+      BasicAuthConfig:
+        EnableBasicAuth: true
+        Username: !Ref BasicAuthUser
+        Password: !Ref BasicAuthPassword
+      Tags:
+        - Key: App
+          Value: !Ref ProjectName
+
+  DevBranch:
+    Type: AWS::Amplify::Branch
+    Properties:
+      AppId: !Ref App
+      BranchName: dev
+      BasicAuthConfig:
+        EnableBasicAuth: true
+        Username: !Ref BasicAuthUser
+        Password: !Ref BasicAuthPassword
+      Tags:
+        - Key: App
+          Value: !Ref ProjectName
+
+Outputs:
+  AppId:
+    Description: Amplify App ID (use with aws amplify start-job).
+    Value: !Ref App
+
+  ProdBranchUrl:
+    Description: URL for the production (master) branch.
+    Value: !Sub 'https://master.${App.DefaultDomain}'
+
+  StagingBranchUrl:
+    Description: URL for the staging branch.
+    Value: !Sub 'https://staging.${App.DefaultDomain}'
+
+  DevBranchUrl:
+    Description: URL for the dev branch.
+    Value: !Sub 'https://dev.${App.DefaultDomain}'
