@@ -1,0 +1,43 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SAM template for hosting the hls-streaming Angular app with S3 and CloudFront.
+
+Parameters:
+
+  ProjectName:
+    Type: String
+    Default: hls-streaming
+    Description: Name prefix for created resources.
+
+  GitHubUrl:
+    Type: String
+    Default:
+    Description: URL of the Git repository containing the Angular app.
+
+Resources:
+  App:
+    Type: AWS::Amplify::App
+    Properties:
+      Name: !Ref ProjectName
+      Tags:
+        - Key: App
+          Value: !Ref ProjectName
+      Repository: !Ref GitHubUrl
+      OauthToken: !Ref GitHubToken
+      BuildSpec: |
+        version: 1
+        frontend:
+          phases:
+            preBuild:
+              commands:
+                - npm install
+            build:
+              commands:
+                - npm run build -- --prod
+          artifacts:
+            baseDirectory: dist/hls-streaming
+            files:
+              - '**/*'
+          cache:
+            paths:
+              - node_modules/**/*
