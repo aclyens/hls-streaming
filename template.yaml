@@ -92,6 +92,49 @@ Resources:
         - Key: App
           Value: !Ref ProjectName
 
+  #### REST API ####
+
+  # GET /videos
+  GetVideosApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: Prod
+      # Auth:
+      #   ApiKeyRequired: true
+      Cors:
+        AllowOrigin: "'*'"
+        AllowHeaders: "'Content-Type'"
+        AllowMethods: "'GET'"
+      Tags:
+        App: !Ref ProjectName
+        Stage: Prod
+
+  #### Lambda Functions ####
+
+  # GET /videos
+  GetVideosFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2022
+        Sourcemap: true
+        EntryPoints: ['get-videos.ts']
+        External:
+          - '@aws-sdk/*'
+    Properties:
+      Handler: get-videos.handler
+      Runtime: nodejs22.x
+      CodeUri: src/handlers
+      Events:
+        GetVideosApiEvent:
+          Type: Api
+          Properties:
+            Path: /videos
+            Method: get
+            RestApiId: !Ref GetVideosApi
+
 Outputs:
   AppId:
     Description: Amplify App ID (use with aws amplify start-job).
@@ -108,3 +151,7 @@ Outputs:
   DevBranchUrl:
     Description: URL for the dev branch.
     Value: !Sub 'https://dev.${App.DefaultDomain}'
+
+  GetVideosApiUrl:
+    Description: URL for the GET /videos API endpoint.
+    Value: !Sub 'https://${GetVideosApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/videos'

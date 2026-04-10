@@ -44,6 +44,12 @@
       "command": "sam build && bash scripts/deploy.sh",
       "problemMatcher": [],
       "group": "build"
+    },
+    {
+      "label": "sam: list-outputs",
+      "type": "shell",
+      "command": "sam list stack-outputs --stack-name hls-streaming",
+      "problemMatcher": []
     }
   ]
 }
